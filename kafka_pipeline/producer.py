@@ -1,3 +1,12 @@
+"""Kafka PRODUCER for the edge node: replays the 150k-row dataset into a topic.
+
+Usage (from the project folder, broker running on localhost:9092):
+    python kafka_pipeline/producer.py
+    python kafka_pipeline/producer.py --limit 5000        # quick test
+
+Each message is JSON: the CSV row + sent_ts (wall clock) + lamport_clock.
+The Lamport clock ticks once per message sent (rule: local event => C = C + 1).
+"""
 import argparse
 import csv
 import json
@@ -16,8 +25,8 @@ def main():
     ap.add_argument("--file", default=DEFAULT_FILE)
     ap.add_argument("--topic", default="network-metrics")
     ap.add_argument("--bootstrap", default="127.0.0.1:9092")
-    ap.add_argument("--node", default="edge-node-a")
-    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--node", default="edge-node-a", help="name of this sending edge node")
+    ap.add_argument("--limit", type=int, default=0, help="0 = send every row")
     args = ap.parse_args()
 
     producer = KafkaProducer(
@@ -34,7 +43,7 @@ def main():
     start = time.time()
     with open(args.file, newline="") as f:
         for row in csv.DictReader(f):
-            clock += 1
+            clock += 1                       # Lamport rule: local event / send
             row["sent_ts"] = time.time()
             row["lamport_clock"] = clock
             row["sender"] = args.node

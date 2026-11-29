@@ -1,3 +1,13 @@
+"""Kafka CONSUMER for the core node: reads the topic and writes the CSV Power BI loads.
+
+Usage (start this BEFORE or AFTER the producer; it reads from the beginning):
+    python kafka_pipeline/consumer.py
+
+It stops by itself after --idle seconds with no new messages.
+Output: results/kafka_consumed.csv  (+ results/kafka_summary.txt)
+
+Lamport receive rule applied to every message: C = max(C, C_msg) + 1.
+"""
 import argparse
 import csv
 import json
@@ -21,7 +31,7 @@ def main():
     ap.add_argument("--topic", default="network-metrics")
     ap.add_argument("--bootstrap", default="127.0.0.1:9092")
     ap.add_argument("--group", default="core-node")
-    ap.add_argument("--idle", type=int, default=15)
+    ap.add_argument("--idle", type=int, default=15, help="stop after this many idle seconds")
     args = ap.parse_args()
 
     os.makedirs(RESULTS, exist_ok=True)
@@ -50,7 +60,7 @@ def main():
             now = time.time()
             first = first or now
             last = now
-            clock = max(clock, int(m["lamport_clock"])) + 1
+            clock = max(clock, int(m["lamport_clock"])) + 1      # Lamport receive rule
             delay_ms = max(0.0, (now - float(m["sent_ts"])) * 1000)
             delays.append(delay_ms)
             w.writerow({

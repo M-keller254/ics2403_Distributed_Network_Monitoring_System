@@ -1,0 +1,6 @@
+rows_consumed=20000
+throughput_msg_per_s=6607
+mean_kafka_delay_ms=58.23
+jitter_ms(stdev)=10.23
+max_kafka_delay_ms=173.97
+final_core_lamport_clock=20001
