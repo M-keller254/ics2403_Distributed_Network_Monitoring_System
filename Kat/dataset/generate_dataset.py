@@ -35,6 +35,7 @@ def main():
             if spike_left == 0 and rng.random() < 0.0006:
                 spike_left = rng.randint(20, 60)
             spiking = spike_left > 0
+
             if spiking:
                 spike_left -= 1
             cpu = p["cpu"] + 15 * wave + rng.gauss(0, 5) + (35 if spiking else 0)

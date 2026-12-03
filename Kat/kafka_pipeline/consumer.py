@@ -60,7 +60,7 @@ def main():
             now = time.time()
             first = first or now
             last = now
-            clock = max(clock, int(m["lamport_clock"])) + 1      # Lamport receive rule
+            clock = max(clock, int(m["lamport_clock"])) + 1     # Lamport receive rule
             delay_ms = max(0.0, (now - float(m["sent_ts"])) * 1000)
             delays.append(delay_ms)
             w.writerow({
