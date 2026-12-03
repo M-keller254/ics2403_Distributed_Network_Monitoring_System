@@ -1,25 +1,19 @@
-# Milestone 8 — Distributed models and event ordering
+# Milestone8 (Week 8)
 
-## Run the vector-clock exercise
+This folder is a complete, runnable snapshot of the system as of
+Milestone 8: **Distributed System Models - analysis only, no new services**.
 
-From this folder, run:
+Everything from Milestones 1 through 8 is included and working
+together - this is not a diff, it is the full system at this point in
+its evolution. See `README_MILESTONE8.md` for this week's specific
+goal, design, and measured results. Earlier `README_MILESTONEx.md`
+files are kept for weeks 7 and earlier.
 
-~~~powershell
-python milestone_experiment.py
-~~~
+## Run it
+```powershell
+docker compose up --build
+```
 
-Expected output: Before vs after is before; Independent events is concurrent; and the merged clock contains both edge counters. This demonstrates causal ordering and concurrent events in a vector-clock model.
-
-## Compare integrated serial and parallel polling
-
-With the root Compose stack running, open a second terminal in the project root and run:
-
-~~~powershell
-python experiments\compare_models.py --trials 20
-~~~
-
-The experiment requests /aggregate in serial and parallel modes and saves raw trials to results/model_comparison.csv. Compare the mean elapsed times and failed-node counts printed at the end.
-
-## What this demonstrates and limits
-
-The CSV compares two polling strategies as model proxies. It is not a full simulation of every distributed-system model or a multi-host network benchmark. Record the trial count, hardware, and date when reporting results.
+## Reproducibility and engineering log
+See `docs/reproducibility.md` and `docs/engineering-log.md` (updated
+every week, as required).

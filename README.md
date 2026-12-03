@@ -1,71 +1,62 @@
-# Distributed Network Monitoring System
+# Week 1 — Distributed OS Foundation
 
-Theme 2 coursework project for ICS 2403. This project evolves an edge–core monitoring topology through twelve milestones. The root Docker Compose stack runs the integrated version; the milestone folders contain focused instructions and experiments for each stage.
+Theme 2: Distributed Network Monitoring System — ICS 2403.
 
-## Start the integrated system
+Three agent nodes (`edge-node-a`, `edge-node-b`, `core-node`) each read local
+CPU/memory/network stats every 2 seconds and push them to a central
+`collector` node over HTTP. This is the minimal skeleton the rest of the
+12-week system builds on.
 
-Requirements: Docker Desktop with Compose v2 and PowerShell.
+## Run it
 
-From this project folder, create a local environment file only if one does not already exist, then pull the images and start the system:
+Requires Docker and Docker Compose.
 
-~~~powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-docker compose pull
+```bash
 docker compose up --build
-~~~
+```
 
-Leave that terminal running. In another terminal in this folder, confirm the services and reports:
+Then, in another terminal, check the collector's view of the system:
 
-~~~powershell
-docker compose ps
-Invoke-RestMethod http://127.0.0.1:5000/status
-Invoke-RestMethod http://127.0.0.1:5000/aggregate | ConvertTo-Json -Depth 5
-~~~
+```bash
+curl http://localhost:5000/status | python3 -m json.tool
+```
 
-Expected services: collector, edge-node-a, edge-node-b, core-node, MinIO, Prometheus, and Grafana. The status response should list recent reports from all three monitoring nodes.
+You should see all three node IDs under `known_nodes`, each with its latest
+CPU/memory/network reading. Watch the terminal running `docker compose up`
+to see each agent's reports and the collector receiving them live.
 
-## Live pages
+Stop everything with `Ctrl+C`, then `docker compose down`.
 
-- Collector status: http://127.0.0.1:5000/status
-- Live aggregate: http://127.0.0.1:5000/aggregate
-- Prometheus: http://127.0.0.1:9090
-- Grafana dashboard: http://127.0.0.1:3000
-- MinIO Console: http://127.0.0.1:9001
+## Try a failure (a preview of Week 7)
 
-Grafana username is admin; use GRAFANA_PASSWORD from .env. MinIO credentials are MINIO_ROOT_USER and MINIO_ROOT_PASSWORD from .env. The dashboard refreshes every five seconds. Services bind to localhost for this coursework setup.
+```bash
+docker compose stop edge-node-a
+```
 
-To stop the stack, press Ctrl+C in the terminal running Compose. Named volumes preserve collector, node, Prometheus, Grafana, and MinIO data. docker compose down removes the containers but preserves these volumes; do not use docker compose down -v unless you intentionally want to delete the stored data.
+Watch `collector`'s log — it simply stops hearing from `edge-node-a`, but
+`edge-node-b` and `core-node` keep reporting normally. `GET /status` will
+keep showing `edge-node-a`'s *last known* reading, which is exactly the kind
+of stale-data problem Week 7 (fault tolerance) and Week 9 (failure
+transparency) are meant to address.
 
-## Milestone folders and commands
+## Files
 
-Each milestone has its own README with the run command, expected observation, evidence to retain, and limitations.
+| File | Role |
+| --- | --- |
+| `agent.py` | Runs on every monitored node; reads local stats, pushes to the collector |
+| `collector.py` | Runs on the central node; receives reports, exposes `/status` |
+| `Dockerfile` | One shared image for both roles (agent vs. collector chosen via `command:`) |
+| `docker-compose.yml` | Defines the 4 nodes and the network they share |
+| `requirements.txt` | `flask`, `psutil`, `requests` |
 
-| Milestone | Folder | Main topic |
-|---|---|---|
-| 1 | milestone1/README.md | Distributed OS foundation and live container topology |
-| 2 | milestone2/README.md | Distributed processing and performance measurements |
-| 3 | milestone3/README.md | Edge–core–cloud architecture and aggregation |
-| 4 | milestone4/README.md | Coordination and Lamport clocks |
-| 5 | milestone5/README.md | Distributed transactions and 2PC |
-| 6 | milestone6/README.md | Concurrency and deadlock detection |
-| 7 | milestone7/README.md | Fault tolerance and recovery |
-| 8 | milestone8/README.md | Distributed models and event ordering |
-| 9 | milestone9/README.md | Transparency and node health |
-| 10 | milestone10/README.md | Naming and service discovery |
-| 11 | milestone11/README.md | RPC and versioned distributed state |
-| 12 | milestone12/README.md | MinIO object storage and capstone archive |
+## Reproducibility
 
-Milestones 2–4 use standalone local processes on ports 5000–5002, so stop the Compose stack before running them. Milestones 5–10 have standalone concept exercises; their READMEs distinguish those demonstrations from the integrated API checks. Milestones 11 and 12 use the running integrated stack.
+- **OS (tested)**: Ubuntu 24.04 (host), `python:3.11-slim` (containers)
+- **Language**: Python 3.11
+- **Frameworks/libraries**: Flask 3.0.3, psutil 6.0.0, requests 2.32.3 (pinned in `requirements.txt`)
+- **Network topology**: single Docker bridge network (`monitor-net`), 4 containers
+- **Configuration**: all node identity/config passed via environment variables in `docker-compose.yml` — no code changes needed to add a node, just another service block
+- **Workload**: each agent reports every `REPORT_INTERVAL` seconds (default 2s); no external load generator yet — that arrives in Week 2
 
-## Python requirements and unit tests
-
-To run project tests locally, create a virtual environment if desired, then install the pinned requirements and use unittest:
-
-~~~powershell
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-~~~
-
-## Scope and limitations
-
-This is a classroom prototype running on one computer. The collector and MinIO server are single instances, not replicated high-availability services. Some milestone folders intentionally isolate concepts with simulations; a successful simulation demonstrates that example only. Use the experiments and ENGINEERING_LOG_TEMPLATE.md to record repeatable performance and failure-recovery evidence for the report.
+A second person should be able to clone this folder and run `docker compose up --build`
+with no other setup.

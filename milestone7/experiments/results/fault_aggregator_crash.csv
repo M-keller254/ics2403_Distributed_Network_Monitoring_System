@@ -1,0 +1,4 @@
+availability,component,fault,mttr_s
+0.9351,aggregator,crash,3.89
+0.9615,aggregator,crash,2.31
+0.9543,aggregator,crash,2.74

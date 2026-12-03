@@ -1,29 +1,24 @@
-# Milestone 11 — RPC and distributed state
+# Milestone11 (Week 11)
 
-## Call the live collector
+This folder is a complete, runnable snapshot of the system as of
+Milestone 11: **RPC and Distributed Shared Memory**, with Kafka carrying the
+edge monitoring event stream in `monitoring.reports`.
 
-With the root Compose stack running, open a terminal in this folder and run:
+Everything from Milestones 1 through 11 is included and working
+together - this is not a diff, it is the full system at this point in
+its evolution. See `README_MILESTONE11.md` for this week's specific
+goal, design, and measured results. Earlier `README_MILESTONEx.md`
+files are kept for weeks 10 and earlier.
 
-~~~powershell
-python milestone_experiment.py
-~~~
+## Run it
+```powershell
+docker compose up --build
+```
 
-The client calls the collector HTTP status endpoint and prints current node readings. Expected output includes edge-node-a, edge-node-b, and core-node.
+The edge agents publish to Kafka; both aggregator consumer groups receive the
+stream and the elected leader forwards regional summaries to the collector.
+See `README_MILESTONE11.md` for Kafka inspection commands and the benchmark.
 
-## Exercise the JSON-RPC and versioned state APIs
-
-From a second terminal, run:
-
-~~~powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/rpc -ContentType application/json -Body '{"method":"status"}' | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Method Put -Uri http://127.0.0.1:5000/state/alert-threshold -ContentType application/json -Body '{"value":75,"expected_version":0}'
-Invoke-RestMethod http://127.0.0.1:5000/state/alert-threshold
-~~~
-
-Expected result: RPC returns node status; the first state write creates version 1; the GET returns value 75 and version 1.
-
-Run the PUT example once on a fresh database. If you run it again, use the current expected_version returned by the GET (version 1 after the first write), or the server correctly returns a version-conflict response.
-
-## What this demonstrates and limits
-
-The client uses HTTP/JSON as the RPC transport. The state endpoint uses a version check to reject stale writes. State is stored by one collector in SQLite; it is not replicated consensus state.
+## Reproducibility and engineering log
+See `docs/reproducibility.md` and `docs/engineering-log.md` (updated
+every week, as required).

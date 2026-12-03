@@ -1,25 +1,19 @@
-# Milestone 10 — Naming and service discovery
+# Milestone10 (Week 10)
 
-## Run the lease exercise
+This folder is a complete, runnable snapshot of the system as of
+Milestone 10: **Naming and Distributed Process Management - adds the name server; stores and gateway use it**.
 
-From this folder, run:
+Everything from Milestones 1 through 10 is included and working
+together - this is not a diff, it is the full system at this point in
+its evolution. See `README_MILESTONE10.md` for this week's specific
+goal, design, and measured results. Earlier `README_MILESTONEx.md`
+files are kept for weeks 9 and earlier.
 
-~~~powershell
-python milestone_experiment.py
-~~~
+## Run it
+```powershell
+docker compose up --build
+```
 
-Expected output: the collector URL resolves at time 29 and returns None at time 30 after its lease expires.
-
-## Check the integrated registry
-
-With the root Compose stack running, run:
-
-~~~powershell
-Invoke-RestMethod http://127.0.0.1:5000/registry
-~~~
-
-The response should list the configured edge and core services. The integrated collector also supports POST registration with an endpoint and a lease. Its registry data is held in the collector SQLite database.
-
-## What this demonstrates and limits
-
-The folder exercise is an in-memory lease demonstration. The integrated registry exposes service names and endpoints through one collector; it is not a replicated service-discovery system.
+## Reproducibility and engineering log
+See `docs/reproducibility.md` and `docs/engineering-log.md` (updated
+every week, as required).

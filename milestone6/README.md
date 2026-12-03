@@ -1,29 +1,19 @@
-# Milestone 6 — Concurrency and deadlocks
+# Milestone6 (Week 6)
 
-## Run the separate milestone exercise
+This folder is a complete, runnable snapshot of the system as of
+Milestone 6: **Concurrency and Deadlock Management - adds deadlock_demo.py in the collector**.
 
-From this folder, run:
+Everything from Milestones 1 through 6 is included and working
+together - this is not a diff, it is the full system at this point in
+its evolution. See `README_MILESTONE6.md` for this week's specific
+goal, design, and measured results. Earlier `README_MILESTONEx.md`
+files are kept for weeks 5 and earlier.
 
-~~~powershell
-python milestone_experiment.py
-~~~
+## Run it
+```powershell
+docker compose up --build
+```
 
-Expected output:
-
-- Circular wait detected: True means the first wait-for graph contains a cycle.
-- Cycle-free graph detected: False means the second graph has no cycle.
-- Ordered lock operation result: completed safely shows the example lock pair uses a consistent order.
-
-## Check the integrated collector endpoint
-
-With the root Compose stack running, send a wait-for graph to the collector:
-
-~~~powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/deadlock/check -ContentType application/json -Body '{"wait_for_graph":{"p1":["p2"],"p2":["p1"]}}'
-~~~
-
-Expected response: deadlock_detected is True.
-
-## What this demonstrates and limits
-
-The graph algorithm detects a cycle in a supplied graph; it does not discover or resolve arbitrary operating-system deadlocks. The ordered-lock example is a local teaching demonstration, not a distributed lock manager.
+## Reproducibility and engineering log
+See `docs/reproducibility.md` and `docs/engineering-log.md` (updated
+every week, as required).

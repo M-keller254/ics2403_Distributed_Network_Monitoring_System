@@ -1,0 +1,4 @@
+aborted_during_failure,availability,component,fault,mttr_s
+True,0.8089,store,crash,11.47
+True,0.8491,store,crash,9.05
+True,0.8399,store,crash,9.61

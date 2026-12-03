@@ -1,25 +1,19 @@
-# Milestone 7 — Fault tolerance and recovery
+# Milestone7 (Week 7)
 
-## Run the retry exercise
+This folder is a complete, runnable snapshot of the system as of
+Milestone 7: **Fault Tolerance and Recovery - adds fault_test.py (crash/omission/communication injection, MTTR, availability)**.
 
-From this folder, run:
+Everything from Milestones 1 through 7 is included and working
+together - this is not a diff, it is the full system at this point in
+its evolution. See `README_MILESTONE7.md` for this week's specific
+goal, design, and measured results. Earlier `README_MILESTONEx.md`
+files are kept for weeks 6 and earlier.
 
-~~~powershell
-python milestone_experiment.py
-~~~
+## Run it
+```powershell
+docker compose up --build
+```
 
-Expected output: a simulated operation recovers on attempt 3 after two temporary failures. The helper uses bounded retries; it does not provide exactly-once delivery or durable queuing.
-
-## Inject a failure into the running project
-
-With the root Compose stack running, open a second terminal in the project root and run:
-
-~~~powershell
-python experiments\fault_injection.py --execute
-~~~
-
-This command actually stops edge-node-a, measures how long the collector takes to mark it stale, restarts it, and measures recovery. It writes a JSON result under results/. This is an intentional failure test; keep the Compose terminal open and let the experiment finish.
-
-## Expected observation and limits
-
-The local exercise should recover on attempt 3. The live failure test should observe stale then healthy states and report elapsed times. Results depend on the configured stale threshold and machine. The collector and MinIO setup are single instances, so this does not prove zero downtime or replicated fault tolerance.
+## Reproducibility and engineering log
+See `docs/reproducibility.md` and `docs/engineering-log.md` (updated
+every week, as required).
